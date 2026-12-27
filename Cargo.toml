@@ -1,0 +1,24 @@
+[package]
+name = "doorlist"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Your cameras know who is on the list, and say so when they cannot tell"
+exclude = ["docs", "measure"]
+repository = "https://github.com/theparkoursim-wq/doorlist"
+
+[dependencies]
+rten = { version = "0.28", features = ["random"] }
+rten-tensor = "0.28"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
