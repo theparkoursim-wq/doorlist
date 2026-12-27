@@ -4,7 +4,7 @@
 //! and a face that was never seen clearly is reported as such.
 
 use crate::{
-    list::{List, OTHER, SAME},
+    list::{List, OTHER, Person, SAME},
     see::{Print, Rect},
 };
 
@@ -116,16 +116,14 @@ fn judge(looks: &[Print], list: &List) -> Option<Verdict> {
     if looks.len() < LOOKS {
         return None;
     }
-    // The mean of several looks has less noise than any of them.
-    let mut mean: Print = std::array::from_fn(|i| looks.iter().map(|p| p[i]).sum());
-    let long = mean.iter().map(|v| v * v).sum::<f32>().sqrt().max(1e-9);
-    mean.iter_mut().for_each(|v| *v /= long);
-    let Some((person, how)) = list.nearest(&mean) else {
+    // The mean of the scores. Comparing a mean face instead named more strangers.
+    let mean = |p: &Person| looks.iter().map(|l| p.like(l)).sum::<f32>() / looks.len() as f32;
+    let Some((person, how)) = list.people.iter().map(|p| (p, mean(p))).max_by(|a, b| a.1.total_cmp(&b.1)) else {
         return Some(Verdict::NotOnList);
     };
     let agree = looks
         .iter()
-        .filter(|p| list.nearest(p).is_some_and(|n| n.0.name == person.name && n.1 >= OTHER))
+        .filter(|l| list.nearest(l).is_some_and(|n| n.0.name == person.name && n.1 >= OTHER))
         .count();
     if how >= SAME && agree * 3 >= looks.len() * 2 {
         return Some(Verdict::OnList(person.name.clone()));

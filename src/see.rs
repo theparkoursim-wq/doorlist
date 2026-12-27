@@ -65,6 +65,15 @@ impl Picture {
         (Picture { w: x1 - x0, h: y1 - y0, bgr }, x0 as f32, y0 as f32)
     }
 
+    /// Paints over a part.
+    pub fn cover(&mut self, r: &Rect) {
+        let clip = |v: f32, most: usize| (v.max(0.0) as usize).min(most);
+        let (x0, x1) = (clip(r.x, self.w), clip(r.x + r.w, self.w));
+        for y in clip(r.y, self.h)..clip(r.y + r.h, self.h) {
+            self.bgr[(y * self.w + x0) * 3..(y * self.w + x1) * 3].fill(0);
+        }
+    }
+
     pub fn jpeg(&self) -> Result<Vec<u8>> {
         let mut rgb = self.bgr.clone();
         rgb.as_chunks_mut::<3>().0.iter_mut().for_each(|p| p.swap(0, 2));

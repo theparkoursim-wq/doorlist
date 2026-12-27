@@ -35,3 +35,25 @@ print('chosen: a name from 0.44, a stranger below 0.30')
 for px in (32,48,64):
     g,w,i=scores(1,px,'max'); n=len(g)+len(w)
     print(f'{px}px: {len(i)} checks, strangers given a name {(i>=.44).sum()}, known people missed {(1-(g>=.44).sum()/n)*100:.1f}%, called strangers {((g<.3).sum()+(w<.3).sum())/n*100:.1f}%')
+
+def visits(h,px,same=.44,other=.30,fam=5,seed=3):
+    """The program's own rule: all looks at one person, judged together."""
+    e=collections.defaultdict(list); [e[l].append(v) for l,v,_ in P[h,'enrol',92]]
+    ids=sorted(e); random.Random(seed).shuffle(ids); homes=[ids[i:i+fam] for i in range(0,len(ids),fam)]
+    like=lambda v,x: float((np.array(e[x])@v).max())
+    def rule(looks,H):
+        how,who=max((np.mean([like(v,x) for v in looks]),x) for x in H)
+        agree=sum(max((like(v,x),x) for x in H)[1]==who and like(v,who)>=other for v in looks)
+        return who if how>=same and agree*3>=len(looks)*2 else ('stranger' if how<other else 'cannot tell')
+    c=collections.Counter()
+    for half in (0,1):
+        by=collections.defaultdict(list); [by[l].append(v) for l,v,_ in P[half,'known',px]]
+        for l,looks in by.items():
+            if len(looks)<3: continue
+            for H in homes:
+                r=rule(looks,H); r='name' if r not in ('stranger','cannot tell') and r!=l else 'right' if r==l else r
+                c['known' if l in H else 'other',r]+=1
+    return c
+for px in (32,48,64):
+    for h in (0,1):
+        print('visits, group',h,f'{px}px',dict(sorted(visits(h,px).items())))

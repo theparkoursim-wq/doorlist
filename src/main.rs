@@ -24,7 +24,7 @@ use std::{
 const HELP: &str = "\
 doorlist                                   open the window
 doorlist demo                              open it with an invented front door
-doorlist get                               download the models (58 MB), once
+doorlist get                               download the models (59 MB), once
 doorlist add <name> <photos...> --agreed   put someone on the list, with their permission
 doorlist remove <name>                     forget someone
 doorlist list                              who is on the list

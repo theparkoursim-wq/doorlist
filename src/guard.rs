@@ -135,6 +135,28 @@ impl Watch {
     }
 }
 
+/// What is saved of a visit: the visitor, with every known face covered.
+fn visitor(p: &Picture, at: &Rect, people: &[Shown]) -> Picture {
+    let mut p = p.clone();
+    for one in people.iter().filter(|o| matches!(o.verdict, Some(Verdict::OnList(_)))) {
+        // Without a face to cover, the upper part of the person goes.
+        let f = one.face.unwrap_or(Rect { h: one.at.h * 0.35, ..one.at });
+        p.cover(&Rect {
+            x: f.x - f.w * 0.25,
+            y: f.y - f.h * 0.25,
+            w: f.w * 1.5,
+            h: f.h * 1.5,
+        });
+    }
+    p.part(&Rect {
+        x: at.x - at.w * 0.1,
+        y: at.y - at.h * 0.1,
+        w: at.w * 1.2,
+        h: at.h * 1.2,
+    })
+    .0
+}
+
 /// One line of the diary.
 #[derive(Clone, Debug)]
 pub struct Entry {
@@ -271,7 +293,7 @@ impl Guard {
                         Ok(None) => s.views[i].people.clear(),
                         Err(e) => s.problem = Some(e.to_string()),
                         Ok(Some((events, shown))) => {
-                            s.views[i].people = shown;
+                            s.views[i].people = shown.clone();
                             for e in events {
                                 let mut entry = Entry {
                                     at: Local::now(),
@@ -282,7 +304,9 @@ impl Guard {
                                 };
                                 let same = |b: &Entry| b.camera == entry.camera && b.visit == entry.visit;
                                 let before = s.entries.iter().position(same).and_then(|k| s.entries.remove(k));
-                                if let Err(e) = diary.write(&mut entry, &picture, before.as_ref()) {
+                                let at = watches[i].door.visits.iter().find(|v| v.id == entry.visit).map_or(Rect::default(), |v| v.at);
+                                let saved = visitor(&picture, &at, &shown);
+                                if let Err(e) = diary.write(&mut entry, &saved, before.as_ref()) {
                                     s.problem = Some(format!("cannot write the visit down: {e}"));
                                 }
                                 let already = before.is_some_and(|b| !matches!(b.verdict, Verdict::OnList(_)));
@@ -347,6 +371,38 @@ mod tests {
             p.bgr[(y * 640 + 200) * 3..(y * 640 + 260) * 3].fill(20);
         }
         assert!(m.moved(&p));
+    }
+
+    #[test]
+    fn someone_known_is_covered_in_the_picture_of_a_stranger() {
+        let at = |x: f32| Rect {
+            x,
+            y: 100.0,
+            w: 80.0,
+            h: 200.0,
+        };
+        let face = |x: f32| Rect {
+            x: x + 20.0,
+            y: 110.0,
+            w: 40.0,
+            h: 40.0,
+        };
+        let people = [
+            Shown {
+                at: at(100.0),
+                face: Some(face(100.0)),
+                verdict: Some(Verdict::NotOnList),
+            },
+            Shown {
+                at: at(160.0),
+                face: Some(face(160.0)),
+                verdict: Some(Verdict::OnList("Ana".into())),
+            },
+        ];
+        let saved = visitor(&grey(200), &people[0].at, &people);
+        assert_eq!((saved.w, saved.h), (96, 240));
+        let dark = |x: usize, y: usize| saved.bgr[(y * saved.w + x) * 3] == 0;
+        assert!(dark(80, 45) && !dark(48, 45), "only the known face is covered");
     }
 
     #[test]

@@ -1,4 +1,4 @@
-// Reads "half label kind size file" lines, writes the same with the face width and its numbers.
+// Reads "half label kind size file" lines, writes the same with the face width, what is wrong with it, and its numbers.
 use doorlist::see::*;
 use std::{io::Write, path::Path};
 fn main() -> doorlist::Result<()> {
@@ -14,11 +14,11 @@ fn main() -> doorlist::Result<()> {
             continue;
         };
         let v = eyes.print(&p, f)?;
+        let clear = doorlist::list::trouble(&p, f, 40.0).unwrap_or("clear").replace(' ', "-");
         writeln!(
             out,
-            "{line} {:.1} {:.3} {}",
+            "{line} {:.1} {clear} {}",
             f.at.w,
-            f.score,
             v.iter().map(|v| format!("{v:.5}")).collect::<Vec<_>>().join(",")
         )?;
     }

@@ -165,7 +165,7 @@ impl App {
         ui.vertical_centered(|ui| {
             ui.label(RichText::new("One download first").font(bold(40.0)));
             ui.add_space(8.0);
-            ui.label("Three models, 58 MB. After this, doorlist does not use the internet.");
+            ui.label("Three models, 59 MB. After this, doorlist does not use the internet.");
             ui.add_space(20.0);
             if let Some((step, done)) = &self.getting {
                 ui.spinner();
