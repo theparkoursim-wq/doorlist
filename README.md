@@ -84,7 +84,8 @@ On a laptop with an i7-13620H and no graphics card: finding people takes 90 ms, 
 
 - **A real security camera or webcam.** We used video files, and a small program that acts like an RTSP camera with a password.
 - Real people walking to a real door. The test visits were made from photos, and the street video had faces too small to judge.
-- The window on Linux. The tests pass there.
+- The window on Linux, and `alert.sh`. The tests pass there.
+- The text commands typed in a Windows terminal. We ran them from scripts. If `doorlist watch` prints nothing for you, please open an issue.
 - **It can be fooled with a photo** of someone on the list. It does not check that the face is alive.
 - It does not record video all day. For that, [Frigate](https://github.com/blakeblackshear/frigate) is excellent, and [Ninelives](https://github.com/xstor1/nineLivesNVR) is written in Rust.
 
